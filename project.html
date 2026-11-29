@@ -76,7 +76,7 @@
         <div class="body">
           <p class="label" id="cur-version"></p>
           <div class="tpl-dl"><span class="label">ما تعرف شكل الملف؟ حمّل نموذج جاهز:</span><div class="row"><a class="btn btn-quiet btn-sm" href="assets/templates/template-sales.xlsx" download>نموذج مبيعات</a><a class="btn btn-quiet btn-sm" href="assets/templates/template-marketing.xlsx" download>نموذج تسويق</a></div></div>
-          <label class="drop" id="drop-data" for="f-data"><input type="file" id="f-data" aria-label="ملف البيانات الفعلية"><strong>ملف البيانات (Excel أو CSV)</strong><span>يحل محل البيانات الحالية ويُحفظ كتحديث جديد</span></label>
+          <label class="drop" id="drop-data" for="f-data"><input type="file" id="f-data" aria-label="ملف البيانات الفعلية"><strong>1 · الملف الرئيسي (Excel أو CSV)</strong><span>هذا الملف الأساسي. يحل محل البيانات الحالية ويُحفظ كتحديث جديد</span></label>
           <details><summary class="label" style="cursor:pointer">أو الصق الجدول من Excel</summary>
             <div class="field" style="margin-top:8px"><textarea id="f-paste" dir="ltr" placeholder="انسخ الجدول مع صف العناوين والصقه هنا"></textarea><button type="button" class="btn btn-quiet btn-sm" id="b-paste" style="justify-self:start">استخدام البيانات الملصوقة</button></div>
           </details>
@@ -92,7 +92,8 @@
           <div id="cols"></div>
           <div class="cleanrep" id="clean-report" hidden></div>
 
-          <label class="drop" id="drop-target" for="f-target"><input type="file" id="f-target" aria-label="ملف المستهدف"><strong>ملف المستهدف (اختياري)</strong><span>لحساب نسبة الإنجاز. مثال: عمود الفرع وعمود المستهدف</span></label>
+          <div class="pfiles" id="pfiles" hidden aria-live="polite"></div>
+          <label class="drop" id="drop-target" for="f-target"><input type="file" id="f-target" aria-label="ملف المستهدف"><strong>2 · الملف الفرعي (اختياري)</strong><span>ملف ثاني يكمّل الرئيسي لحساب نسبة الإنجاز. مثال: عمود الفرع وعمود المستهدف</span></label>
           <label class="field" id="tsheet-wrap" hidden><span class="label">ورقة المستهدف</span><select id="f-tsheet"></select></label>
           <div class="field" id="map" hidden>
             <span class="label">ربط المستهدف بالبيانات</span>
