@@ -45,6 +45,7 @@ function currentVersion() {
   return { version: latest, previous: versions[1] ? { totals: versions[1].totals } : null };
 }
 function preview() {
+  renderPending();
   clearTimeout(pvTimer);
   pvTimer = setTimeout(() => {
     const { version, previous } = currentVersion();
@@ -145,10 +146,34 @@ $('#f-logo').addEventListener('change', async e => {
 $('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; $('#c-primary').value = b.dataset.c; setBrand({ primary: b.dataset.c }); syncHex(); });
 
 /* ---------- 3 data ---------- */
+$('#vlist').addEventListener('click', async e => {
+  const b = e.target.closest('[data-vdel]'); if (!b) return;
+  const v = versions.find(x => String(x.id) === b.dataset.vdel); if (!v) return;
+  if (!confirm(`تحذف التحديث «${v.period || v.file_name}» (${v.file_name})؟ ما يرجع بعد الحذف.`)) return;
+  b.disabled = true;
+  const { error } = await sb.from('versions').delete().eq('id', v.id).eq('project_id', id);
+  if (error) { b.disabled = false; dstatus('تعذّر الحذف: ' + error.message, true); return; }
+  await loadVersions(); preview(); dstatus('تم حذف التحديث.');
+});
 const dstatus = (msg, err) => { const s = $('#data-status'); s.textContent = msg || ''; s.classList.toggle('err', !!err); };
+/* files waiting to be published: each one can be removed with its X before publishing */
+function renderPending() {
+  const box = $('#pfiles'); if (!box) return;
+  const chips = [];
+  if (pending && pending.actual && (pending.actual.src || pending.actual.reuse)) chips.push(['main', '1 · الرئيسي', pending.actual.src ? pending.actual.src.name : (pending.actual.name || 'الحالي')]);
+  if (pending && pending.target && pending.target.src) chips.push(['target', '2 · الفرعي', pending.target.src.name]);
+  box.hidden = !chips.length;
+  box.innerHTML = chips.map(([k, label, name]) => `<span class="pchip"><b>${label}:</b> <bdi>${esc(name)}</bdi><button type="button" class="pdel" data-pdel="${k}" aria-label="إزالة ${esc(name)}">✕</button></span>`).join('');
+}
+$('#pfiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-pdel]'); if (!b || !pending) return;
+  if (b.dataset.pdel === 'main') { resetData(); dstatus('أزلنا الملف الرئيسي من هذا التحديث.'); }
+  else { pending.target = null; $('#drop-target').classList.remove('done'); $('#tsheet-wrap').hidden = true; renderMap(); dstatus('أزلنا الملف الفرعي من هذا التحديث.'); }
+  preview();
+});
 function renderVersions() {
   $('#cur-version').textContent = latest ? `البيانات الحالية: ${latest.file_name || '—'} · ${Number(latest.row_count || 0).toLocaleString('en-US')} صف · ${fmtDate(latest.created_at)}` : 'لا توجد بيانات بعد. ارفع أول ملف.';
-  $('#vlist').innerHTML = versions.length ? versions.map((v, i) => `<li><span class="vtag ${i === 0 ? 'now' : ''}">${i === 0 ? 'الحالي' : 'v' + (versions.length - i)}</span><strong>${esc(v.period || v.file_name)}</strong><span class="muted">${esc(v.file_name)}${v.target_file_name ? ' + ' + esc(v.target_file_name) : ''} · ${Number(v.row_count || 0).toLocaleString('en-US')} صف · ${esc(fmtDate(v.created_at))}</span></li>`).join('') : '<li class="muted">لا يوجد</li>';
+  $('#vlist').innerHTML = versions.length ? versions.map((v, i) => `<li><span class="vtag ${i === 0 ? 'now' : ''}">${i === 0 ? 'الحالي' : 'v' + (versions.length - i)}</span><strong>${esc(v.period || v.file_name)}</strong><span class="muted">${esc(v.file_name)}${v.target_file_name ? ' + ' + esc(v.target_file_name) : ''} · ${Number(v.row_count || 0).toLocaleString('en-US')} صف · ${esc(fmtDate(v.created_at))}</span><button type="button" class="vdel" data-vdel="${v.id}" aria-label="حذف التحديث ${esc(v.period || v.file_name)}">✕</button></li>`).join('') : '<li class="muted">لا يوجد</li>';
 }
 function rebuild() {
   const msgs = [];
