@@ -10,9 +10,10 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const MODES = [
   { id: 'light', name: 'فاتح', a: '#FFFFFF', b: '#2F5BEA' },
   { id: 'dark', name: 'داكن', a: '#1D2128', b: '#7FE0C8' },
-  { id: 'bordo', name: 'عنابي', a: '#0F3D3A', b: '#6C151E' }
+  { id: 'bordo', name: 'عنابي', a: '#0F3D3A', b: '#6C151E' },
+  { id: 'paper', name: 'ورقي', a: '#F3EDE2', b: '#A3392A' }
 ];
-export const getMode = () => { const m = document.documentElement.dataset.mode; return MODES.some(x => x.id === m) ? m : 'bordo'; };
+export const getMode = () => { const m = document.documentElement.dataset.mode; return MODES.some(x => x.id === m) ? m : 'paper'; };
 export function setMode(id) {
   if (!MODES.some(m => m.id === id)) return;
   document.documentElement.dataset.mode = id;
@@ -24,7 +25,7 @@ export function setMode(id) {
 }
 export function modeSwitchHTML() {
   const cur = getMode();
-  const N = { light: T('فاتح', 'Light'), dark: T('داكن', 'Dark'), bordo: T('عنابي', 'Bordeaux') };
+  const N = { light: T('فاتح', 'Light'), dark: T('داكن', 'Dark'), bordo: T('عنابي', 'Bordeaux'), paper: T('ورقي', 'Paper') };
   return `<div class="modes" role="group" aria-label="${T('لون الموقع', 'Site color')}">${MODES.map(m => `<button type="button" data-mode="${m.id}" aria-pressed="${m.id === cur}" title="${N[m.id] || m.name}" aria-label="${N[m.id] || m.name}" style="background:linear-gradient(135deg,${m.a} 50%,${m.b} 50%)"></button>`).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('.modes button[data-mode]'); if (b) setMode(b.dataset.mode); });
